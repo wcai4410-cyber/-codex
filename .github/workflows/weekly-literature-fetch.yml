@@ -1,0 +1,31 @@
+name: Weekly literature fetch
+
+on:
+  schedule:
+    # Thursdays at 11:00 China Standard Time / 03:00 UTC.
+    - cron: "0 3 * * 4"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-literature:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Fetch literature
+        run: python scripts/fetch_literature.py --from-year 2023 --max-items 20
+
+      - name: Commit generated literature report
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "Update weekly literature report"
+          file_pattern: literature_reports/weekly_literature_report_*.md literature_reports/weekly_literature_report_*.csv
